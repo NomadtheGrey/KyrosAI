@@ -1,7 +1,12 @@
-import { pgTable, text, serial, integer, boolean, varchar } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
-import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod";
+// KyrosAI shared types.
+//
+// This used to be the Drizzle + Postgres schema. The Express server and
+// the database are gone (Cloudflare Workers + one Durable Object now hold
+// the state — see worker/store-do.ts), so this file is plain TypeScript
+// types plus the THEMES constant. The shapes are unchanged: the client
+// and the Worker both speak the same { user, project, conversation,
+// message, attachment } JSON the old /api/* routes returned, so neither
+// side needed to change what it sends or expects.
 
 // Theme definitions
 export const THEMES = [
@@ -21,108 +26,61 @@ export const THEMES = [
 
 export type ThemeId = typeof THEMES[number]["id"];
 
-// Drizzle tables
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: varchar("username", { length: 100 }).notNull().unique(),
-  theme: varchar("theme", { length: 50 }).notNull().default("midnight-black"),
-  createdAt: integer("created_at").notNull(),
-});
+// Row shapes — identical to the old Postgres tables, ids still numeric
+// serials (the Durable Object mints them from a counter; see
+// worker/store-do.ts). Timestamps are seconds since epoch, as before.
+export interface User {
+  id: number;
+  username: string;
+  theme: string;
+  createdAt: number;
+}
 
-export const projects = pgTable("projects", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
-  name: varchar("name", { length: 255 }).notNull(),
-  createdAt: integer("created_at").notNull(),
-});
+export interface Project {
+  id: number;
+  userId: number;
+  name: string;
+  createdAt: number;
+}
 
-export const conversations = pgTable("conversations", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").notNull().references(() => projects.id),
-  title: varchar("title", { length: 255 }).notNull(),
-  createdAt: integer("created_at").notNull(),
-  updatedAt: integer("updated_at").notNull(),
-});
+export interface Conversation {
+  id: number;
+  projectId: number;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+}
 
-export const messages = pgTable("messages", {
-  id: serial("id").primaryKey(),
-  conversationId: integer("conversation_id").notNull().references(() => conversations.id),
-  role: varchar("role", { length: 20 }).notNull(),
-  content: text("content").notNull(),
-  timestamp: integer("timestamp").notNull(),
-  routingBanner: text("routing_banner"),
-  isImage: boolean("is_image").default(false),
-  imagePrompt: text("image_prompt"),
-  imageUrl: text("image_url"),
-  imageModel: varchar("image_model", { length: 100 }),
-  imageProvider: varchar("image_provider", { length: 100 }),
-  fileName: text("file_name"),
-  fileType: text("file_type"),
-});
+export interface Message {
+  id: number;
+  conversationId: number;
+  role: string;
+  content: string;
+  timestamp: number;
+  routingBanner: string | null;
+  isImage: boolean;
+  imagePrompt: string | null;
+  imageUrl: string | null;
+  imageModel: string | null;
+  imageProvider: string | null;
+  fileName: string | null;
+  fileType: string | null;
+}
 
-export const projectAttachments = pgTable("project_attachments", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").notNull().references(() => projects.id),
-  name: varchar("name", { length: 255 }).notNull(),
-  type: varchar("type", { length: 50 }).notNull(), // 'text', 'image', 'instruction'
-  content: text("content").notNull(), // text content or base64 for images
-  createdAt: integer("created_at").notNull(),
-});
+export interface ProjectAttachment {
+  id: number;
+  projectId: number;
+  name: string;
+  type: string; // 'text', 'image', 'instruction'
+  content: string; // text content or base64 for images
+  createdAt: number;
+}
 
-// Relations
-export const usersRelations = relations(users, ({ many }) => ({
-  projects: many(projects),
-}));
-
-export const projectsRelations = relations(projects, ({ one, many }) => ({
-  user: one(users, {
-    fields: [projects.userId],
-    references: [users.id],
-  }),
-  conversations: many(conversations),
-  attachments: many(projectAttachments),
-}));
-
-export const projectAttachmentsRelations = relations(projectAttachments, ({ one }) => ({
-  project: one(projects, {
-    fields: [projectAttachments.projectId],
-    references: [projects.id],
-  }),
-}));
-
-export const conversationsRelations = relations(conversations, ({ one, many }) => ({
-  project: one(projects, {
-    fields: [conversations.projectId],
-    references: [projects.id],
-  }),
-  messages: many(messages),
-}));
-
-export const messagesRelations = relations(messages, ({ one }) => ({
-  conversation: one(conversations, {
-    fields: [messages.conversationId],
-    references: [conversations.id],
-  }),
-}));
-
-// Insert schemas
-export const insertUserSchema = createInsertSchema(users).omit({ id: true });
-export const insertProjectSchema = createInsertSchema(projects).omit({ id: true });
-export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true });
-export const insertMessageSchema = createInsertSchema(messages).omit({ id: true });
-export const insertProjectAttachmentSchema = createInsertSchema(projectAttachments).omit({ id: true });
-
-// Types
-export type User = typeof users.$inferSelect;
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type Project = typeof projects.$inferSelect;
-export type InsertProject = z.infer<typeof insertProjectSchema>;
-export type Conversation = typeof conversations.$inferSelect;
-export type InsertConversation = z.infer<typeof insertConversationSchema>;
-export type Message = typeof messages.$inferSelect;
-export type InsertMessage = z.infer<typeof insertMessageSchema>;
-export type ProjectAttachment = typeof projectAttachments.$inferSelect;
-export type InsertProjectAttachment = z.infer<typeof insertProjectAttachmentSchema>;
+export type InsertUser = Omit<User, "id">;
+export type InsertProject = Omit<Project, "id">;
+export type InsertConversation = Omit<Conversation, "id">;
+export type InsertMessage = Omit<Message, "id">;
+export type InsertProjectAttachment = Omit<ProjectAttachment, "id">;
 
 // App state for frontend (using string IDs for compatibility)
 export interface AppState {

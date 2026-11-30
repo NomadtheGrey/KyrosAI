@@ -1,6 +1,7 @@
 node_modules
 dist
+.wrangler
+.dev.vars
 .DS_Store
-server/public
 vite.config.ts.*
 *.tar.gz

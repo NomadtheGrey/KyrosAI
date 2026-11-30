@@ -1,0 +1,31 @@
+# KyrosAI on Cloudflare Workers + Durable Objects
+#
+# The Replit/Express + Postgres server is gone. The Worker in
+# worker/index.ts answers the same /api/* routes the client already
+# calls, with the same response shapes. State lives in one KyrosAIStore
+# Durable Object (see worker/store-do.ts): users, projects,
+# conversations, messages, attachments. Image providers are proxied from
+# worker/images.ts; Groq chat moved server-side (worker/groq.ts) so the
+# API key is a Worker secret instead of living in the client bundle.
+# The built client is served as static assets.
+#
+# Secrets (Worker secrets, set by Adam — never in the repo):
+#   GROQ_API_KEY (chat), POLLINATIONS_API_KEY (Pollinations images),
+#   AIRFORCE_API_KEY (optional). Puter.js needs no key.
+
+name = "kyrosai"
+main = "worker/index.ts"
+compatibility_date = "2026-11-30"
+
+[assets]
+directory = "./dist/public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[durable_objects.bindings]]
+name = "KYROS_AI_STORE"
+class_name = "KyrosAIStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KyrosAIStore"]
