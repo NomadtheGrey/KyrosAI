@@ -1,7 +1,7 @@
 // src/lib/groqAI.ts
 // Central AI service — handles Groq calls with model selection and rate-limit fallback
 
-import { Message } from "@shared/schema";
+import type { Message } from "@shared/schema";
 
 // Dynamic model type
 export interface GroqModel {
@@ -130,16 +130,11 @@ export async function fetchGroqModels(): Promise<GroqModel[]> {
   if (modelsFetchPromise) return modelsFetchPromise;
 
   modelsFetchPromise = (async () => {
-    const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-    if (!apiKey) {
-      console.warn("No Groq API key, using fallback models");
-      return FALLBACK_MODELS;
-    }
-
+    // The key lives server-side now (GROQ_API_KEY Worker secret); the
+    // proxy answers with the live list, or the fallback list when no key
+    // is configured. The client never sees the key.
     try {
-      const response = await fetch("https://api.groq.com/openai/v1/models", {
-        headers: { "Authorization": `Bearer ${apiKey}` },
-      });
+      const response = await fetch("/api/groq/models");
       
       if (!response.ok) {
         console.warn("Failed to fetch Groq models, using fallback");
@@ -256,9 +251,6 @@ export async function getRealResponse(
       onRoutingBanner(`Thinking with ${modelName}...`);
     }
 
-    const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-    if (!apiKey) throw new Error("Missing Groq API key");
-
     // Helper to strip base64 image data from content to prevent token explosion
     const stripBase64Images = (content: string): string => {
       if (!content || typeof content !== 'string') return content;
@@ -300,10 +292,9 @@ export async function getRealResponse(
       pendingVisionImage = null;
     }
 
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const response = await fetch("/api/groq/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -324,6 +315,12 @@ if (!response.ok) {
     errorObj = JSON.parse(errorText);
   } catch {}
   
+  // The proxy answers 503 when no Groq key is configured — surface its
+  // message instead of a bare status code.
+  if (response.status === 503) {
+    throw new Error(errorObj?.error || "Groq is not configured yet.");
+  }
+
   if (errorObj?.error?.code === "context_length_exceeded") {
     const err = new Error("Context length exceeded");
     (err as any).code = "context_length_exceeded";
