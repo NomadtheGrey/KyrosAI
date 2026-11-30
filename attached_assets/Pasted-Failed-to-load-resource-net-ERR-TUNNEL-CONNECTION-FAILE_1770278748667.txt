@@ -1,0 +1,47 @@
+Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+groqAI.ts:163 [Models] Fetched and sorted 18 models. Best: openai/gpt-oss-120b
+ChatArea.tsx:66 [Models] Default model set to: openai/gpt-oss-120b
+huggingface.ts:93 [HuggingFace] Loaded 15 models from API
+image.pollinations.ai/models:1 
+        
+        
+        Failed to load resource: the server responded with a status of 502 ()
+pollinations.ts:63  [Pollinations] API returned error, using fallback models
+(anonymous) @ pollinations.ts:63
+212c60a8-3cdb-4b61-9241-faab0bfb8f98-00-2ujw7uuthheqw.spock.replit.dev/:1 [Intervention] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113
+UcCm3FwrK3iLTcvnUwQT9g.woff2:1 
+        
+        
+        Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED
+huggingface.ts:145 [HuggingFace] Generating with model: SG161222/Realistic_Vision_V5.1_noVAE via server proxy
+/api/image/huggingface:1 
+        
+        
+        Failed to load resource: the server responded with a status of 410 (Gone)
+ChatArea.tsx:171  Image generation error: Error: Hugging Face API error: 410
+    at generateHuggingFaceImage (huggingface.ts:162:19)
+    at async handleImageGeneration (ChatArea.tsx:99:18)
+    at async handleSendMessage (ChatArea.tsx:293:7)
+handleImageGeneration @ ChatArea.tsx:171
+pollinations.ts:149 [Pollinations] Generating with model: flux-3d
+image.pollinations.ai/prompt/a%20black%20and%20white%20kitten?width=1024&height=1024&nologo=true&model=flux-3d:1 
+        
+        
+        Failed to load resource: the server responded with a status of 502 ()
+ChatArea.tsx:171  Image generation error: Error: Pollinations API error: 502 
+    at generatePollinationsImage (pollinations.ts:154:11)
+    at async handleImageGeneration (ChatArea.tsx:91:18)
+    at async handleImageRequest (ChatArea.tsx:455:5)
+handleImageGeneration @ ChatArea.tsx:171
+pollinations.ts:149 [Pollinations] Generating with model: flux
+image.pollinations.ai/prompt/a%20black%20and%20white%20kitten?width=1024&height=1024&nologo=true&model=flux:1 
+        
+        
+        Failed to load resource: the server responded with a status of 502 ()
+ChatArea.tsx:171  Image generation error: Error: Pollinations API error: 502 
+    at generatePollinationsImage (pollinations.ts:154:11)
+    at async handleImageGeneration (ChatArea.tsx:91:18)
+    at async handleImageRequest (ChatArea.tsx:455:5)
+handleImageGeneration @ ChatArea.tsx:171
+ChatArea.tsx:113 [Puter.js] User signed in successfully
+ChatArea.tsx:171  Image generation error: Object

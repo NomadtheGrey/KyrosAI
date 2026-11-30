@@ -1,0 +1,44 @@
+You are an expert full-stack React developer specializing in beautiful, mobile-first AI chat interfaces.
+
+If anything is unclear, ask clarifying questions first.
+
+Task: Build a stunning, fully responsive, mobile-first AI chat web app using React + Vite + Tailwind CSS. It must feel premium and work perfectly on phone/tablet/desktop from day one (touch-friendly, smooth, no jank).
+
+FOR NOW: Use ONLY mock/stubbed AI responses (no real API calls). We'll add real Groq/Gemini APIs later with keys. Everything else should be fully functional.
+
+Core features (all working tonight):
+- Simple "magic username" login: First load shows full-screen input for any username (no password). Save it and use as user ID.
+- Use localStorage to persist: projects, conversations, messages, selected theme (so data survives refresh).
+- Sidebar (like ChatGPT): Projects & conversation list on left (collapsible/hamburger on mobile).
+- Full conversation memory: Messages saved and displayed with proper history.
+- Mock AI responses: When user sends a message, show typing indicator → stream a realistic fake response over 2-4 seconds (vary length/content based on prompt). Include occasional fake routing banners like "Routing to DeepSeek Coder..." or "Llama 3.1 70B thinking...".
+- File upload mock: Allow drag-drop or button upload → show "Analyzing file.pdf..." → add mock summary response.
+- Image generation mock: "/img prompt" command → show placeholder image card with the prompt as caption + fake "Generated with Flux" banner.
+- Dark mode default + theme selector dropdown with 12 gorgeous themes: Midnight Black, Grok Purple, Claude Gray, Emerald Night, Retro Neon, Ocean Deep, Forest Calm, Sunset Glow, Minimal White, Solarized Dark, Dracula, Nord. Use Tailwind + CSS variables.
+- Clean modern UI: Markdown support in responses, copy buttons, loading states, smooth animations.
+
+Tech stack:
+- React + Vite + TypeScript
+- Tailwind CSS (mobile-first everything)
+- No external database yet — all localStorage
+- NO real API calls — fully mock everything related to LLMs
+
+Future-proof for tomorrow:
+- Create a simple config file (e.g., config.ts) with a flag like const USE_REAL_API = false;
+- Stub functions like sendToRouter(), sendToGroq(), sendToGemini() that return realistic mock data when false
+- Structure so tomorrow we just flip the flag and add env vars
+
+Think step-by-step about:
+- Mobile UX (big tap targets, swipe-friendly, keyboard doesn't break layout)
+- Beautiful theme system
+- Realistic mock streaming (use setTimeout or async generator)
+- Performance and polish
+
+Structure response as:
+1. Architecture overview (mock mode reasoning)
+2. Key features implemented tonight
+3. Complete working code (files one at a time: index.html, main.tsx, App.tsx, components, config, themes, etc.)
+4. Run and deploy instructions for Replit
+5. Exact steps to upgrade to real APIs tomorrow
+
+Write clean, modern, well-commented code. Make this feel like a premium app even in mock mode — I want to fall in love with it tonight and add real intelligence tomorrow.
